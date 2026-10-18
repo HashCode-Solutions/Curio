@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
@@ -17,20 +18,57 @@ extension DifficultyLabel on Difficulty {
       };
 }
 
-class Topic {
+/// A group of topics (e.g. "Science & Nature"), and the colours its topic
+/// cards use on Home. Rows of the database's `categories` table.
+class QuizCategory {
   final String id;
   final String name;
-  final IconData icon;
-  final Color tint;
-  final Color accent;
+  final Color accent; // featured card background, filter-chip dot
+  final Color tint; // regular card background
+  final Color deep; // small text on the tint
+
+  const QuizCategory({
+    required this.id,
+    required this.name,
+    required this.accent,
+    required this.tint,
+    required this.deep,
+  });
+
+  factory QuizCategory.fromRow(Map<String, Object?> row) => QuizCategory(
+        id: row['id'] as String,
+        name: row['name'] as String,
+        accent: _hexColor(row['accent'] as String),
+        tint: _hexColor(row['tint'] as String),
+        deep: _hexColor(row['deep'] as String),
+      );
+
+  /// Text colour that reads on [accent]: white on the dark accents,
+  /// ink on light ones like marigold.
+  Color get onAccent =>
+      ThemeData.estimateBrightnessForColor(accent) == Brightness.dark ? Colors.white : AppColors.ink;
+
+  /// "#RRGGBB" → an opaque [Color].
+  static Color _hexColor(String hex) =>
+      Color(0xFF000000 | int.parse(hex.replaceFirst('#', ''), radix: 16));
+}
+
+class Topic {
+  final String id;
+  final String categoryId;
+  final String name;
 
   const Topic({
     required this.id,
+    required this.categoryId,
     required this.name,
-    required this.icon,
-    required this.tint,
-    required this.accent,
   });
+
+  factory Topic.fromRow(Map<String, Object?> row) => Topic(
+        id: row['id'] as String,
+        categoryId: row['category_id'] as String,
+        name: row['name'] as String,
+      );
 }
 
 /// A single quiz question. [correctIndex] points into [options].
@@ -52,4 +90,13 @@ class Question {
     required this.correctIndex,
     required this.explanation,
   });
+
+  factory Question.fromRow(Map<String, Object?> row) => Question(
+        topicId: row['topic_id'] as String,
+        difficulty: Difficulty.values.byName(row['difficulty'] as String),
+        prompt: row['prompt'] as String,
+        options: (jsonDecode(row['options'] as String) as List).cast<String>(),
+        correctIndex: row['correct_index'] as int,
+        explanation: row['explanation'] as String,
+      );
 }

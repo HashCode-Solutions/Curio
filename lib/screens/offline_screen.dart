@@ -51,7 +51,7 @@ class _OfflineScreenState extends State<OfflineScreen> {
                   style: TextStyle(
                     fontSize: 12.5,
                     height: 1.5,
-                    color: AppColors.ink.withOpacity(0.6),
+                    color: AppColors.ink.withValues(alpha: 0.6),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -63,7 +63,7 @@ class _OfflineScreenState extends State<OfflineScreen> {
                           height: 16,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: AppColors.paper.withOpacity(0.8),
+                            color: AppColors.paper.withValues(alpha: 0.8),
                           ),
                         )
                       : const Icon(Icons.refresh, size: 18),

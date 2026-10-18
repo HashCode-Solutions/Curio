@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../data/question_bank.dart';
+import '../data/question_repository.dart';
 import '../models/question.dart';
 import '../theme/app_theme.dart';
 import '../widgets/responsive_center.dart';
@@ -17,7 +17,8 @@ class QuizScreen extends StatefulWidget {
 }
 
 class _QuizScreenState extends State<QuizScreen> {
-  late final List<Question> _questions;
+  List<Question>? _questions; // null until loaded from the database
+  bool _loadFailed = false;
   int _index = 0;
   int? _selected; // option index the user picked for the current question
   int _correctCount = 0;
@@ -25,12 +26,22 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   void initState() {
     super.initState();
-    // Questions are pulled straight from the bank, filtered by the topic
-    // and difficulty chosen on the previous screen.
-    _questions = questionsFor(widget.topic.id, widget.difficulty);
+    _loadQuestions();
   }
 
-  Question get _current => _questions[_index];
+  // Questions come from the database, filtered by the topic and
+  // difficulty chosen on the previous screen.
+  Future<void> _loadQuestions() async {
+    try {
+      final questions = await QuestionRepository.questionsFor(widget.topic.id, widget.difficulty);
+      if (mounted) setState(() => _questions = questions);
+    } catch (_) {
+      if (mounted) setState(() => _loadFailed = true);
+    }
+  }
+
+  List<Question> get _loaded => _questions!;
+  Question get _current => _loaded[_index];
   bool get _answered => _selected != null;
 
   void _select(int optionIndex) {
@@ -42,14 +53,14 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   void _next() {
-    if (_index == _questions.length - 1) {
+    if (_index == _loaded.length - 1) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) => ResultsScreen(
             topic: widget.topic,
             difficulty: widget.difficulty,
             correctCount: _correctCount,
-            total: _questions.length,
+            total: _loaded.length,
           ),
         ),
       );
@@ -63,7 +74,18 @@ class _QuizScreenState extends State<QuizScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_questions.isEmpty) {
+    if (_loadFailed) {
+      return const Scaffold(
+        body: Center(child: Text("Couldn't load questions.")),
+      );
+    }
+    final questions = _questions;
+    if (questions == null) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator(color: AppColors.marigold)),
+      );
+    }
+    if (questions.isEmpty) {
       return Scaffold(
         body: Center(
           child: Text('No questions yet for ${widget.topic.name} · ${widget.difficulty.label}'),
@@ -82,11 +104,11 @@ class _QuizScreenState extends State<QuizScreen> {
             child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TrailProgress(total: _questions.length, currentIndex: _index),
+              TrailProgress(total: questions.length, currentIndex: _index),
               const SizedBox(height: 12),
               Text(
-                'Question ${_index + 1} of ${_questions.length} · ${widget.topic.name} · ${widget.difficulty.label}',
-                style: TextStyle(fontSize: 11, color: AppColors.ink.withOpacity(0.5)),
+                'Question ${_index + 1} of ${questions.length} · ${widget.topic.name} · ${widget.difficulty.label}',
+                style: TextStyle(fontSize: 11, color: AppColors.ink.withValues(alpha: 0.5)),
               ),
               const SizedBox(height: 10),
               Text(
@@ -119,7 +141,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   child: ElevatedButton(
                     onPressed: _next,
                     child: Text(
-                      _index == _questions.length - 1 ? 'See results' : 'Next question →',
+                      _index == questions.length - 1 ? 'See results' : 'Next question →',
                     ),
                   ),
                 ),
@@ -156,16 +178,16 @@ class _OptionTile extends StatelessWidget {
     switch (state) {
       case _OptionState.correct:
         border = AppColors.moss;
-        fill = AppColors.moss.withOpacity(0.08);
+        fill = AppColors.moss.withValues(alpha: 0.08);
         badgeColor = AppColors.moss;
         break;
       case _OptionState.wrong:
         border = AppColors.raspberry;
-        fill = AppColors.raspberry.withOpacity(0.08);
+        fill = AppColors.raspberry.withValues(alpha: 0.08);
         badgeColor = AppColors.raspberry;
         break;
       case _OptionState.idle:
-        border = AppColors.ink.withOpacity(0.12);
+        border = AppColors.ink.withValues(alpha: 0.12);
         fill = null;
         badgeColor = Colors.transparent;
         break;
@@ -193,7 +215,7 @@ class _OptionTile extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: state == _OptionState.idle ? Colors.transparent : badgeColor,
                   border: Border.all(
-                    color: state == _OptionState.idle ? AppColors.ink.withOpacity(0.25) : badgeColor,
+                    color: state == _OptionState.idle ? AppColors.ink.withValues(alpha: 0.25) : badgeColor,
                     width: 1.5,
                   ),
                 ),
@@ -202,7 +224,7 @@ class _OptionTile extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: state == _OptionState.idle ? AppColors.ink.withOpacity(0.6) : Colors.white,
+                    color: state == _OptionState.idle ? AppColors.ink.withValues(alpha: 0.6) : Colors.white,
                   ),
                 ),
               ),
@@ -228,7 +250,7 @@ class _ExplanationCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: color.withValues(alpha: 0.08),
         borderRadius: const BorderRadius.horizontal(right: Radius.circular(10)),
         border: Border(left: BorderSide(color: color, width: 3)),
       ),
@@ -248,7 +270,7 @@ class _ExplanationCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             explanation,
-            style: TextStyle(fontSize: 12.5, height: 1.4, color: AppColors.ink.withOpacity(0.72)),
+            style: TextStyle(fontSize: 12.5, height: 1.4, color: AppColors.ink.withValues(alpha: 0.72)),
           ),
         ],
       ),
