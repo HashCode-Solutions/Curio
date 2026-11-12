@@ -1,10 +1,12 @@
 import 'dart:ui' show PathMetric;
 import 'package:flutter/material.dart';
+import '../ads/ad_service.dart';
 import '../data/question_repository.dart';
 import '../models/question.dart';
 import '../theme/app_theme.dart';
 import '../theme/breakpoints.dart';
 import '../widgets/responsive_center.dart';
+import '../widgets/banner_ad_slot.dart';
 import '../widgets/trail_logo.dart';
 import 'difficulty_screen.dart';
 
@@ -27,6 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: const BannerAdSlot(),
       body: SafeArea(
         child: FutureBuilder(
           future: _load,
@@ -187,6 +190,22 @@ class _Header extends StatelessWidget {
         Text(
           '${data.topics.length} topics across ${data.categories.length} categories',
           style: TextStyle(color: AppColors.ink.withValues(alpha: 0.6), fontSize: 13),
+        ),
+        // Only shown where privacy rules (e.g. GDPR) require a way to
+        // change the ad-consent choice later.
+        ValueListenableBuilder(
+          valueListenable: AdService.instance.privacyOptionsRequired,
+          builder: (context, needed, _) {
+            if (!needed) return const SizedBox.shrink();
+            return TextButton(
+              onPressed: AdService.instance.showPrivacyOptions,
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                foregroundColor: AppColors.ink.withValues(alpha: 0.6),
+              ),
+              child: const Text('Privacy settings', style: TextStyle(fontSize: 13)),
+            );
+          },
         ),
       ],
     );

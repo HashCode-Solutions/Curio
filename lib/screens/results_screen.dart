@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/question.dart';
 import '../theme/app_theme.dart';
+import '../widgets/banner_ad_slot.dart';
 import '../widgets/responsive_center.dart';
 import 'difficulty_screen.dart';
 import 'home_screen.dart';
@@ -25,6 +26,7 @@ class ResultsScreen extends StatelessWidget {
     final pct = total == 0 ? 0.0 : correctCount / total;
 
     return Scaffold(
+      bottomNavigationBar: const BannerAdSlot(),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),

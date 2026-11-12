@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../ads/ad_service.dart';
 import '../data/question_repository.dart';
 import '../models/question.dart';
 import '../theme/app_theme.dart';
@@ -42,6 +43,21 @@ class _QuizScreenState extends State<QuizScreen> {
 
   List<Question> get _loaded => _questions!;
   Question get _current => _loaded[_index];
+  bool _finishing = false; // set once "See results" is tapped
+
+  void _showResults() {
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => ResultsScreen(
+          topic: widget.topic,
+          difficulty: widget.difficulty,
+          correctCount: _correctCount,
+          total: _loaded.length,
+        ),
+      ),
+    );
+  }
   bool get _answered => _selected != null;
 
   void _select(int optionIndex) {
@@ -54,16 +70,11 @@ class _QuizScreenState extends State<QuizScreen> {
 
   void _next() {
     if (_index == _loaded.length - 1) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => ResultsScreen(
-            topic: widget.topic,
-            difficulty: widget.difficulty,
-            correctCount: _correctCount,
-            total: _loaded.length,
-          ),
-        ),
-      );
+      if (_finishing) return; // ignore extra taps while an ad is opening
+      _finishing = true;
+      // The end of a quiz is the only place an interstitial may appear;
+      // Results opens once it's closed, or straight away if none shows.
+      AdService.instance.maybeShowInterstitial(onDone: _showResults);
       return;
     }
     setState(() {
