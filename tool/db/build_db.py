@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SEED = ROOT / "tool" / "db" / "seed.json"
 OUT = ROOT / "assets" / "db" / "curio.db"
+IMAGES = ROOT / "assets" / "questions"
 
 DIFFICULTIES = ("easy", "medium", "hard")
 
@@ -46,7 +47,8 @@ CREATE TABLE questions (
   prompt         TEXT NOT NULL,
   options        TEXT NOT NULL,  -- JSON array of strings
   correct_index  INTEGER NOT NULL,
-  explanation    TEXT NOT NULL
+  explanation    TEXT NOT NULL,
+  image          TEXT            -- optional file name under assets/questions/
 );
 
 CREATE INDEX idx_topics_category ON topics(category_id, sort_order);
@@ -83,6 +85,8 @@ def validate(seed):
             errors.append(f"{where}: needs at least 2 options")
         if not 0 <= q["correct_index"] < len(q["options"]):
             errors.append(f"{where}: correct_index out of range")
+        if q.get("image") and not (IMAGES / q["image"]).is_file():
+            errors.append(f"{where}: image {q['image']!r} not found in assets/questions/")
     return errors
 
 
@@ -111,16 +115,19 @@ def main():
         seed["topics"],
     )
     con.executemany(
-        "INSERT INTO questions (topic_id, difficulty, prompt, options, correct_index, explanation) "
-        "VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT INTO questions (topic_id, difficulty, prompt, options, correct_index, explanation, image) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
         [
             (q["topic_id"], q["difficulty"], q["prompt"],
-             json.dumps(q["options"], ensure_ascii=False), q["correct_index"], q["explanation"])
+             json.dumps(q["options"], ensure_ascii=False), q["correct_index"], q["explanation"],
+             q.get("image"))
             for q in seed["questions"]
         ],
     )
-    # Content hash, kept positive so it fits SQLite's signed 32-bit user_version.
-    version = zlib.crc32(raw) & 0x7FFFFFFF
+    # Hash of the content and the schema, so a change to either makes the app
+    # re-copy the database. Kept positive to fit SQLite's signed 32-bit
+    # user_version.
+    version = zlib.crc32(raw + SCHEMA.encode("utf-8")) & 0x7FFFFFFF
     con.execute(f"PRAGMA user_version = {version}")
     con.commit()
     con.execute("VACUUM")

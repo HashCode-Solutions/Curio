@@ -48,6 +48,17 @@ class QuizCategory {
   Color get onAccent =>
       ThemeData.estimateBrightnessForColor(accent) == Brightness.dark ? Colors.white : AppColors.ink;
 
+  /// Icon for the quiz screen's illustration, shown when a question has no
+  /// image of its own. Add an entry when you add a category.
+  IconData get icon => _categoryIcons[id] ?? Icons.lightbulb_outline;
+
+  static const _categoryIcons = <String, IconData>{
+    'science_nature': Icons.science_outlined,
+    'world_past': Icons.public_outlined,
+    'tech_digital': Icons.developer_board_outlined,
+    'arts_culture': Icons.palette_outlined,
+  };
+
   /// "#RRGGBB" → an opaque [Color].
   static Color _hexColor(String hex) =>
       Color(0xFF000000 | int.parse(hex.replaceFirst('#', ''), radix: 16));
@@ -81,6 +92,7 @@ class Question {
   final List<String> options;
   final int correctIndex;
   final String explanation;
+  final String? image; // optional file name under assets/questions/
 
   const Question({
     required this.topicId,
@@ -89,6 +101,7 @@ class Question {
     required this.options,
     required this.correctIndex,
     required this.explanation,
+    this.image,
   });
 
   factory Question.fromRow(Map<String, Object?> row) => Question(
@@ -98,5 +111,6 @@ class Question {
         options: (jsonDecode(row['options'] as String) as List).cast<String>(),
         correctIndex: row['correct_index'] as int,
         explanation: row['explanation'] as String,
+        image: row['image'] as String?,
       );
 }

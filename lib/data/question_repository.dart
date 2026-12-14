@@ -14,6 +14,12 @@ class QuestionRepository {
     return rows.map(QuizCategory.fromRow).toList();
   }
 
+  static Future<QuizCategory> category(String id) async {
+    final db = await AppDatabase.instance;
+    final rows = await db.query('categories', where: 'id = ?', whereArgs: [id], limit: 1);
+    return QuizCategory.fromRow(rows.single);
+  }
+
   /// All topics, grouped in category order.
   static Future<List<Topic>> topics() async {
     final db = await AppDatabase.instance;
