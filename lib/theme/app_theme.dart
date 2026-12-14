@@ -16,11 +16,8 @@ class AppColors {
   static const raspberry = Color(0xFFD6455A);
   static const teal = Color(0xFF2E6E71);
 
-  // Topic tints (light backgrounds for topic cards on Home)
-  static const techTint = Color(0xFFEFF4F1);
-  static const sciTint = Color(0xFFFBF1E5);
-  static const histTint = Color(0xFFF7EBEA);
-  static const geoTint = Color(0xFFECF3EE);
+  // Topic card tints and accents live with each topic in the question
+  // database (tool/db/seed.json), not here.
 }
 
 class AppTextStyles {

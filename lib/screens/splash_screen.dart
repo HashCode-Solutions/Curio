@@ -57,7 +57,7 @@ class _SplashScreenState extends State<SplashScreen>
             Text(
               'a quiz for the curious',
               style: TextStyle(
-                color: AppColors.paper.withOpacity(0.55),
+                color: AppColors.paper.withValues(alpha: 0.55),
                 fontSize: 13,
               ),
             ),

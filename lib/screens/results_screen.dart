@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/question.dart';
 import '../theme/app_theme.dart';
+import '../widgets/banner_ad_slot.dart';
 import '../widgets/responsive_center.dart';
 import 'difficulty_screen.dart';
 import 'home_screen.dart';
@@ -25,6 +26,7 @@ class ResultsScreen extends StatelessWidget {
     final pct = total == 0 ? 0.0 : correctCount / total;
 
     return Scaffold(
+      bottomNavigationBar: const BannerAdSlot(),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -37,7 +39,7 @@ class ResultsScreen extends StatelessWidget {
                   '${topic.name.toUpperCase()} · ${difficulty.label.toUpperCase()}',
                   style: TextStyle(
                     fontSize: 11,
-                    color: AppColors.ink.withOpacity(0.5),
+                    color: AppColors.ink.withValues(alpha: 0.5),
                     letterSpacing: 0.4,
                   ),
                 ),
@@ -54,7 +56,7 @@ class ResultsScreen extends StatelessWidget {
                         text: '/$total',
                         style: TextStyle(
                           fontSize: 22,
-                          color: AppColors.ink.withOpacity(0.4),
+                          color: AppColors.ink.withValues(alpha: 0.4),
                         ),
                       ),
                     ],
@@ -69,7 +71,7 @@ class ResultsScreen extends StatelessWidget {
                       : 'Worth another attempt.',
                   style: TextStyle(
                     fontSize: 13,
-                    color: AppColors.ink.withOpacity(0.6),
+                    color: AppColors.ink.withValues(alpha: 0.6),
                   ),
                 ),
                 const SizedBox(height: 28),
@@ -107,7 +109,7 @@ class ResultsScreen extends StatelessWidget {
                   ),
                   child: Text(
                     'Back to topics',
-                    style: TextStyle(color: AppColors.ink.withOpacity(0.6)),
+                    style: TextStyle(color: AppColors.ink.withValues(alpha: 0.6)),
                   ),
                 ),
               ],
@@ -145,7 +147,7 @@ class _StatBar extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 12,
-                color: AppColors.ink.withOpacity(0.7),
+                color: AppColors.ink.withValues(alpha: 0.7),
               ),
             ),
             Text(
@@ -164,7 +166,7 @@ class _StatBar extends StatelessWidget {
           child: LinearProgressIndicator(
             value: fraction,
             minHeight: 6,
-            backgroundColor: AppColors.ink.withOpacity(0.08),
+            backgroundColor: AppColors.ink.withValues(alpha: 0.08),
             valueColor: AlwaysStoppedAnimation(color),
           ),
         ),

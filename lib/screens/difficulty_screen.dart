@@ -1,23 +1,32 @@
 import 'package:flutter/material.dart';
-import '../data/question_bank.dart';
+import '../data/question_repository.dart';
 import '../models/question.dart';
 import '../theme/app_theme.dart';
 import '../widgets/responsive_center.dart';
 import 'quiz_screen.dart';
 
-class DifficultyScreen extends StatelessWidget {
+class DifficultyScreen extends StatefulWidget {
   final Topic topic;
 
   const DifficultyScreen({super.key, required this.topic});
 
   @override
+  State<DifficultyScreen> createState() => _DifficultyScreenState();
+}
+
+class _DifficultyScreenState extends State<DifficultyScreen> {
+  late final Future<Map<Difficulty, int>> _counts =
+      QuestionRepository.difficultyCounts(widget.topic.id);
+
+  @override
   Widget build(BuildContext context) {
+    final topic = widget.topic;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.paper,
         elevation: 0,
         title: Text('Choose a level',
-            style: TextStyle(color: AppColors.ink.withOpacity(0.55), fontSize: 13)),
+            style: TextStyle(color: AppColors.ink.withValues(alpha: 0.55), fontSize: 13)),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -31,19 +40,24 @@ class DifficultyScreen extends StatelessWidget {
                 const SizedBox(height: 28),
                 SizedBox(
                   height: 260,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: Difficulty.values.map((d) {
-                      final questionCount = questionsFor(topic.id, d).length;
-                      return Expanded(
-                        child: _PeakCard(
-                          difficulty: d,
-                          topicId: topic.id,
-                          topic: topic,
-                          questionCount: questionCount,
-                        ),
+                  child: FutureBuilder(
+                    future: _counts,
+                    builder: (context, snapshot) {
+                      final counts = snapshot.data;
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: Difficulty.values.map((d) {
+                          return Expanded(
+                            child: _PeakCard(
+                              difficulty: d,
+                              topicId: topic.id,
+                              topic: topic,
+                              questionCount: counts?[d],
+                            ),
+                          );
+                        }).toList(),
                       );
-                    }).toList(),
+                    },
                   ),
                 ),
               ],
@@ -59,7 +73,7 @@ class _PeakCard extends StatelessWidget {
   final Difficulty difficulty;
   final String topicId;
   final Topic topic;
-  final int questionCount;
+  final int? questionCount; // null while the counts are still loading
 
   const _PeakCard({
     required this.difficulty,
@@ -76,7 +90,7 @@ class _PeakCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final enabled = questionCount > 0;
+    final enabled = (questionCount ?? 0) > 0;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6),
       child: InkWell(
@@ -103,8 +117,8 @@ class _PeakCard extends StatelessWidget {
               Text(difficulty.label,
                   style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppColors.ink)),
               const SizedBox(height: 2),
-              Text('$questionCount questions',
-                  style: TextStyle(fontSize: 10, color: AppColors.ink.withOpacity(0.5))),
+              Text(questionCount == null ? '' : '$questionCount questions',
+                  style: TextStyle(fontSize: 10, color: AppColors.ink.withValues(alpha: 0.5))),
             ],
           ),
         ),

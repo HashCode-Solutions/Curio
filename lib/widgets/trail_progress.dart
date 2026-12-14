@@ -26,7 +26,7 @@ class TrailProgress extends StatelessWidget {
               decoration: BoxDecoration(
                 border: Border(
                   top: BorderSide(
-                    color: AppColors.ink.withOpacity(0.15),
+                    color: AppColors.ink.withValues(alpha: 0.15),
                     width: 1,
                     style: BorderStyle.solid,
                   ),
@@ -48,7 +48,7 @@ class TrailProgress extends StatelessWidget {
                 ? AppColors.moss
                 : isNow
                     ? AppColors.marigold
-                    : AppColors.ink.withOpacity(0.15),
+                    : AppColors.ink.withValues(alpha: 0.15),
           ),
         );
       }),
