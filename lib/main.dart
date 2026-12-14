@@ -1,9 +1,15 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'ads/ad_service.dart';
 import 'theme/app_theme.dart';
 import 'screens/splash_screen.dart';
 import 'widgets/connectivity_gate.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Consent + AdMob start in the background; not awaited so the splash
+  // screen isn't held up. Banners appear once AdService.ready flips.
+  unawaited(AdService.instance.init());
   runApp(const CurioApp());
 }
 

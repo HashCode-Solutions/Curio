@@ -27,7 +27,7 @@ class _BrokenTrailPainter extends CustomPainter {
     final radius = size.width * 0.35;
 
     final ringPaint = Paint()
-      ..color = AppColors.ink.withOpacity(0.18)
+      ..color = AppColors.ink.withValues(alpha: 0.18)
       ..style = PaintingStyle.stroke
       ..strokeWidth = size.width * 0.026
       ..strokeCap = StrokeCap.round;
@@ -60,7 +60,7 @@ class _BrokenTrailPainter extends CustomPainter {
 
     // Small motion lines suggesting it just dropped.
     final linePaint = Paint()
-      ..color = AppColors.raspberry.withOpacity(0.4)
+      ..color = AppColors.raspberry.withValues(alpha: 0.4)
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(
